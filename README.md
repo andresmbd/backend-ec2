@@ -29,15 +29,17 @@ curl http://localhost:8080/health
 Inicio de sesión:
 
 ```bash
-curl -X POST http://localhost:8080/api/auth/login \
+TOKEN=$(curl -fsS -X POST http://localhost:8080/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"username":"demo","password":"ChangeMe123!"}'
+  -d '{"username":"demo","password":"ChangeMe123!"}' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["accessToken"])')
 ```
 
-La respuesta contiene `accessToken`. Envíalo como `Authorization: Bearer <token>`:
+Usa el token guardado para llamar al endpoint protegido:
 
 ```bash
-curl http://localhost:8080/api/auth/me -H 'Authorization: Bearer <token>'
+curl -i http://localhost:8080/api/auth/me \
+  -H "Authorization: Bearer ${TOKEN}"
 ```
 
 ## Despliegue en EC2
