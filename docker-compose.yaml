@@ -7,10 +7,17 @@ services:
       - "${SERVER_PORT:-8080}:8080"
     environment:
       SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/appdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
       AUTH_DEFAULT_USERNAME: ${AUTH_DEFAULT_USERNAME:-demo}
       AUTH_DEFAULT_PASSWORD: ${AUTH_DEFAULT_PASSWORD:-ChangeMe123!}
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-this-32-bytes-minimum}
       JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
   
   db:
@@ -25,6 +32,12 @@ services:
       - "5432:5432"
     volumes:
       - backend-ec2-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 
 volumes:
   backend-ec2-volume:

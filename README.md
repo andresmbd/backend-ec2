@@ -1,6 +1,6 @@
 # Login API para EC2
 
-API REST de autenticación con arquitectura de puertos y adaptadores. El adaptador de usuarios en memoria permite probar el flujo ahora; se podrá reemplazar por uno de AWS/RDS implementando `UserRepositoryPort`.
+API REST de autenticación con arquitectura de puertos y adaptadores. Los usuarios se persisten en PostgreSQL mediante Spring Data JPA. Docker Compose inicia la base de datos y la API en la misma red.
 
 ## Ejecutar con Docker
 
@@ -8,15 +8,16 @@ API REST de autenticación con arquitectura de puertos y adaptadores. El adaptad
 docker compose up --build -d
 ```
 
-La API escucha en `http://localhost:8080`. Para personalizar credenciales, crea un `.env` junto al compose (no lo subas al repositorio):
+La API escucha en `http://localhost:8080`. Puedes configurar estas variables en un archivo `.env` junto al compose:
 
 ```dotenv
 AUTH_DEFAULT_USERNAME=demo
 AUTH_DEFAULT_PASSWORD=ChangeMe123!
 JWT_SECRET=pon-aqui-un-secreto-aleatorio-de-al-menos-32-bytes
+SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/appdb
+SPRING_DATASOURCE_USERNAME=postgres
+SPRING_DATASOURCE_PASSWORD=postgres
 ```
-
-El compose usa valores de desarrollo si no se define `.env`. Configura secretos propios antes de exponerlo públicamente.
 
 ## Probar
 
@@ -24,6 +25,14 @@ Estado de la aplicación:
 
 ```bash
 curl http://localhost:8080/health
+```
+
+Registro de usuario (la respuesta no incluye la contraseña):
+
+```bash
+curl -i -X POST http://localhost:8080/api/users \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"ana","password":"UnaClaveSegura123!"}'
 ```
 
 Inicio de sesión:
@@ -35,21 +44,22 @@ TOKEN=$(curl -fsS -X POST http://localhost:8080/api/auth/login \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["accessToken"])')
 ```
 
-Usa el token guardado para llamar al endpoint protegido:
+Usa el token guardado para llamar al endpoint de perfil:
 
 ```bash
 curl -i http://localhost:8080/api/auth/me \
   -H "Authorization: Bearer ${TOKEN}"
 ```
 
-## Despliegue en EC2
+## Despliegue en EC2 y RDS
 
-Construye la imagen en una máquina con Docker, publícala en un registry accesible por EC2 (por ejemplo ECR), configura las variables de entorno y ejecuta el contenedor con el puerto 8080 publicado. En el Security Group permite TCP/8080 solo desde los clientes previstos; para producción se recomienda terminar TLS en un proxy o balanceador. La aplicación no necesita conectarse a la base de datos en esta fase.
+Configura `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` con los datos de PostgreSQL. En AWS, permite el acceso al puerto 5432 desde el grupo de seguridad de la aplicación y evita exponer la base públicamente.
 
 ## Endpoints
 
 - `GET /health`: comprobación de disponibilidad.
-- `POST /api/auth/login`: recibe `username` y `password`, devuelve un JWT HS256 de una hora por defecto.
+- `POST /api/users`: registra un usuario, almacena la contraseña con BCrypt y devuelve su id y nombre.
+- `POST /api/auth/login`: recibe `username` y `password`, devuelve un JWT.
 - `GET /api/auth/me`: valida el bearer token y devuelve el usuario.
 
-El usuario `demo` se crea al arrancar y su contraseña se almacena en memoria como hash BCrypt. Los datos se reinician al recrear la aplicación.
+El usuario configurado por `AUTH_DEFAULT_USERNAME` se crea al arrancar si no existe. La base local conserva los datos en el volumen Docker `backend-ec2-volume`.
