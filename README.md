@@ -1,6 +1,6 @@
 # Login API para EC2
 
-API REST de autenticación con arquitectura de puertos y adaptadores. El adaptador de usuarios en memoria permite probar el flujo ahora; se podrá reemplazar por uno de AWS/RDS implementando `UserRepository`.
+API REST de autenticación con arquitectura de puertos y adaptadores. El adaptador de usuarios en memoria permite probar el flujo ahora; se podrá reemplazar por uno de AWS/RDS implementando `UserRepositoryPort`.
 
 ## Ejecutar con Docker
 

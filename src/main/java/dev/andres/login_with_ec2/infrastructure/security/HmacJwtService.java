@@ -1,7 +1,7 @@
-package dev.andres.login_with_ec2.infrastructure.adapter.out;
+package dev.andres.login_with_ec2.infrastructure.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.andres.login_with_ec2.application.port.out.TokenService;
+import dev.andres.login_with_ec2.application.port.out.TokenServicePort;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import javax.crypto.Mac;
@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Component
-public class HmacJwtService implements TokenService {
+public class HmacJwtService implements TokenServicePort {
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder DECODER = Base64.getUrlDecoder();
     private final ObjectMapper mapper;

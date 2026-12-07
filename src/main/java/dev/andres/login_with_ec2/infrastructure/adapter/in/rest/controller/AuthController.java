@@ -1,4 +1,4 @@
-package dev.andres.login_with_ec2.infrastructure.adapter.in;
+package dev.andres.login_with_ec2.infrastructure.adapter.in.rest.controller;
 
 import dev.andres.login_with_ec2.application.port.in.LoginUseCase;
 import dev.andres.login_with_ec2.application.port.in.ValidateTokenUseCase;

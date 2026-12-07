@@ -12,3 +12,19 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-this-32-bytes-minimum}
       JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
     restart: unless-stopped
+  
+  db:
+    image: postgres:16-alpine 
+    container_name: backend-ec2-container
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: appdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - backend-ec2-volume:/var/lib/postgresql/data
+
+volumes:
+  backend-ec2-volume:
