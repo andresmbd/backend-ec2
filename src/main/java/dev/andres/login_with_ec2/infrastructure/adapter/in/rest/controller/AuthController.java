@@ -21,8 +21,12 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
         if (request == null || request.username() == null || request.password() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "username y password son requeridos");
-        try { return new LoginResponse("Bearer", login.login(request.username(), request.password())); }
-        catch (InvalidCredentialsException e) { throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, e.getMessage()); }
+        try { 
+            return new LoginResponse("Bearer", login.login(request.username(), request.password())); 
+        }
+        catch (InvalidCredentialsException e) { 
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, e.getMessage()); 
+        }
     }
 
     @GetMapping("/me")

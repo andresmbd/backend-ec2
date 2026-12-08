@@ -2,11 +2,14 @@ package dev.andres.login_with_ec2.infrastructure.adapter.out.persistence.adapter
 
 import dev.andres.login_with_ec2.application.port.out.UserRepositoryPort;
 import dev.andres.login_with_ec2.domain.model.User;
+import dev.andres.login_with_ec2.domain.enums.Role;
 import dev.andres.login_with_ec2.infrastructure.adapter.out.persistence.mapper.UserPersistenceMapper;
 import dev.andres.login_with_ec2.infrastructure.adapter.out.persistence.repository.JpaUserRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.List;
 
 @Repository
 public class UserPersistenceAdapter implements UserRepositoryPort {
@@ -24,7 +27,18 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public List<User> findAll() {
+        return repository.findAll().stream().map(mapper::toModel).toList();
+    }
+
+    @Override
     public User save(User user) {
         return mapper.toModel(repository.save(mapper.toEntity(user)));
+    }
+
+    @Override
+    @Transactional
+    public void updateRole(String username, Role role) {
+        repository.updateRoleByUsername(username, role);
     }
 }

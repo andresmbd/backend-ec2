@@ -2,6 +2,7 @@ package dev.andres.login_with_ec2.infrastructure.config;
 
 import dev.andres.login_with_ec2.application.port.out.UserRepositoryPort;
 import dev.andres.login_with_ec2.domain.model.User;
+import dev.andres.login_with_ec2.domain.enums.Role;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,7 +27,9 @@ public class DefaultUserInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (users.findByUsername(username).isEmpty()) {
-            users.save(new User(username, passwordEncoder.encode(password)));
+            users.save(new User(username, passwordEncoder.encode(password), Role.ADMIN));
+        } else {
+            users.updateRole(username, Role.ADMIN);
         }
     }
 }

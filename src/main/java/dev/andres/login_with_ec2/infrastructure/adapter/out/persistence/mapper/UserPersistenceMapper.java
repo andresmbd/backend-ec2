@@ -7,10 +7,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserPersistenceMapper {
     public UserEntity toEntity(User user) {
-        return new UserEntity(user.getId(), user.getUsername(), user.getPassword());
+        return new UserEntity(null, user.getUsername(), user.getPassword(), user.getRole());
     }
 
     public User toModel(UserEntity entity) {
-        return new User(entity.getId(), entity.getUsername(), entity.getPassword());
+        return new User(entity.getUsername(), entity.getPassword(), entity.getRole());
     }
 }
