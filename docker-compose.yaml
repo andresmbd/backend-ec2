@@ -7,9 +7,9 @@ services:
       - "${SERVER_PORT:-8080}:8080"
     environment:
       SERVER_PORT: 8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/appdb
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:postgresql://db:5432/appdb}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-postgres}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       AUTH_DEFAULT_USERNAME: ${AUTH_DEFAULT_USERNAME:-demo}
       AUTH_DEFAULT_PASSWORD: ${AUTH_DEFAULT_PASSWORD:-ChangeMe123!}
@@ -25,9 +25,9 @@ services:
     container_name: backend-ec2-container
     restart: always
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: appdb
+      POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-appdb}
     ports:
       - "5432:5432"
     volumes:
